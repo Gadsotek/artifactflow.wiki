@@ -29,7 +29,7 @@ No, and this is deliberate. The sandbox blocks external scripts, styles, and net
 It can run its own inline JavaScript, render its own UI, use data and blob URLs for images and fonts, and be fully interactive. It cannot use the ordinary network APIs, set cookies, escape the opaque origin, open popups, submit forms off-origin, or navigate the top window (the threat model documents the residual, browser-dependent egress vectors that remain). Those limits are a product boundary, not a bug.
 
 ### Has it been independently audited?
-Not by an external third party. It has been through repeated internal, AI-assisted adversarial review, static analysis at maximum strictness, full type coverage, and a broad automated test suite that includes browser-level security tests across Chromium, Firefox, and WebKit. Treat it accordingly, and report suspected sandbox escapes through the security policy.
+Not by an external third party. It has been through repeated internal, AI-assisted adversarial review, static analysis at maximum strictness, full type coverage, and a broad automated test suite that includes browser-level security tests on Chromium (cross-engine Firefox and WebKit coverage is planned). Treat it accordingly, and report suspected sandbox escapes through the security policy.
 
 ### How do I report a security issue?
 See SECURITY.md in the repository. Note that the sandbox is meant to execute script, so report escapes (untrusted code reaching the app origin, cookies, network, or another tenant), not the fact that an artifact ran JavaScript.
