@@ -12,7 +12,7 @@ Everything else, including an injected in-page JavaScript guard that blocks the 
 
 ## Signed, short-lived access
 
-Saved artifacts are reached through HMAC-signed URLs bound to the page, the version, and an access revision, with a short time to live and a fail-closed signing key that is distinct from the application key. Changing access (a grant, a revocation, a mode change) increments the revision and invalidates outstanding URLs.
+Saved artifacts are reached through HMAC-signed URLs bound to the page, the version, and an access revision, with a short time to live and a fail-closed signing key that is distinct from the application key. Anything that changes what an outstanding URL should still be allowed to reach — a grant, a revocation, a mode or ownership change, archiving the page, or a workspace move — increments the revision and invalidates outstanding URLs.
 
 ## What is deliberately not defended
 
