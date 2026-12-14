@@ -1,9 +1,9 @@
-### ArtifactFlow
+[Home](https://github.com/Gadsotek/artifactflow/wiki)
 
-- [Home](Home)
-- [FAQ](FAQ)
-- [Roadmap](Roadmap)
-- [Security model](Security-Model)
-- [Documentation](Documentation)
+[FAQ](https://github.com/Gadsotek/artifactflow/wiki/FAQ)
 
-[Main repository](https://github.com/Gadsotek/artifactflow)
+[Documentation](https://github.com/Gadsotek/artifactflow/wiki/Documentation)
+
+[Security model](https://github.com/Gadsotek/artifactflow/wiki/Security-Model)
+
+[Roadmap](https://github.com/Gadsotek/artifactflow/wiki/Roadmap)

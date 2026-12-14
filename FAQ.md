@@ -1,65 +1,88 @@
-# Frequently Asked Questions
+# Frequently asked questions
 
-## About the project
+## What does ArtifactFlow store?
 
-### What is ArtifactFlow?
-A self-hosted internal knowledge base for AI-generated content. It stores, versions, searches, and previews two kinds of untrusted material: Markdown and wiki pages (with inline Mermaid diagrams), and single-file HTML artifacts. The headline capability is running untrusted AI-generated HTML in containment, isolated from your authenticated application.
+Markdown with Mermaid, self-contained HTML, normalized PNG/JPEG, and default-off
+PDF, XLSX, and DOCX. PDF uses native text, XLSX uses a typed visible-cell manifest,
+and DOCX uses an independently validated PDF derivative. No OCR or formula
+recalculation. Document formats need isolated processors; DOCX also needs PDF.
 
-### What problem does it solve?
-AI assistants generate runnable HTML (dashboards, prototypes, runbooks) constantly, but that output is untrusted code. Opening it on a page that carries your login cookie is unsafe, and keeping it in a folder of loose files is unmanageable. ArtifactFlow gives those artifacts a home where they stay searchable, versioned, permissioned, and still runnable.
+## Can I start with one AI tool and continue with another?
 
-### Is it production ready?
-It is an alpha (0.x). The security model and features are implemented, tested, and internally reviewed, but the product is young and still evolving. Read the [Roadmap](Roadmap) for the alpha boundary, and pin a specific revision for anything you depend on.
+Yes. Create the work in your AI tool of choice, then paste or upload a supported
+file. An authorized MCP client can read supported content and save a new version.
+The page link, access settings, and version history stay in ArtifactFlow.
+The app requires no AI API key or model subscription. Chat history stays with
+the tool that created it. [See the workflow](https://artifactflow.app/workflow/).
 
-## Security
+## How do teams and AI share the work?
 
-### Is it safe to run untrusted AI-generated HTML?
-Containing it is the whole design goal, though no browser sandbox is ever claimed to be perfectly safe. Untrusted HTML executes only on a separate, cookieless origin, inside a sandboxed iframe, under a strict Content Security Policy that blocks the ordinary network APIs, forms, top navigation, and same-origin access. Because the origin is opaque and carries no cookies or session, hostile code has nothing local to steal. Residual, browser-dependent egress vectors are enumerated in the threat model rather than claimed impossible. See the [Security model](Security-Model).
+Pages live in personal/shared workspaces with Reader, Editor, or Admin access
+and page overrides. Shared workspaces may have three levels with downward
+membership inheritance. Search and navigation filter by live access.
 
-### How is this different from sanitizing the HTML?
-Sanitization tries to guess which markup is dangerous and strip it, which is a losing game against a determined author. ArtifactFlow does not rely on scrubbing. It assumes the code is hostile and runs it inside a browser sandbox on a throwaway origin. The browser enforces the box; the separate origin makes escaping the box pointless.
+MCP tokens have operation and exact workspace scopes, capped at Editor.
+They can search/read, create/update, upload supported files, organize metadata,
+and create narrow owned-page shares with the required scopes. MCP cannot
+administer workspaces or bypass permissions.
 
-### Why two separate origins instead of one?
-Cookies and same-origin access are scoped by origin. If artifacts ran on your application origin, even in an iframe, a sandbox escape would reach your session. A physically separate host means there is no application cookie, no session, and no other tenant data present where the artifact runs, so even a full escape gains nothing worth having.
+## Is version history unlimited?
 
-### Can my artifacts use React, Tailwind, Chart.js, or other CDN libraries?
-No, and this is deliberate. The sandbox blocks external scripts, styles, and network calls, so an artifact that links a CDN renders as a partial shell. Artifacts must be a single self-contained HTML file with every dependency inlined. Ask your AI to produce one self-contained file. This keeps every artifact self-contained and immutable, which is the point of the vault.
+No. Content changes append versions; configured retention prunes the oldest.
+The default cap is 200. Restore appends a new version. Metadata has its own
+revision and is not restored as a historical snapshot. Source diffs exist;
+a visual diff UI and simultaneous editing do not.
 
-### What can an artifact still do inside the box?
-It can run its own inline JavaScript, render its own UI, use data and blob URLs for images and fonts, and be fully interactive. It cannot use the ordinary network APIs, set cookies, escape the opaque origin, open popups, submit forms off-origin, or navigate the top window (the threat model documents the residual, browser-dependent egress vectors that remain). Those limits are a product boundary, not a bug.
+## Can I share with someone without an account?
 
-### Has it been independently audited?
-Not by an external third party. It has been through repeated internal, AI-assisted adversarial review, static analysis at maximum strictness, full type coverage, and a broad automated test suite that includes browser-level security tests on Chromium (cross-engine Firefox and WebKit coverage is planned). Treat it accordingly, and report suspected sandbox escapes through the security policy.
+Yes, after administrator enablement and with permission to share the page.
+External sharing is disabled by default. Expiring links allow multiple viewing
+sessions during their validity period; expiry blocks new access and subsequent
+loads. One-time links allow exactly one successful explicit redemption, not one
+page view, with no time-based expiry. The established viewer session continues
+while authorization remains valid. The two modes cannot be combined.
 
-### How do I report a security issue?
-See SECURITY.md in the repository. Note that the sandbox is meant to execute script, so report escapes (untrusted code reaching the app origin, cookies, network, or another tenant), not the fact that an artifact ran JavaScript.
+Both modes present one page and support manual revocation. A link follows
+updates by default. An authorized MCP client can pin it to a retained version
+when creating the link. Viewers have access only to the shared page. A bearer
+link does not authenticate its recipient. Revocation blocks future loads.
+Delivered content can be kept by the recipient. PDF/DOCX-PDF viewing is
+download-equivalent. Original Office files are never shared.
 
-## AI and MCP
+## Can I run production with the bundled Compose file?
 
-### How does the AI (MCP) integration work?
-ArtifactFlow exposes a Model Context Protocol server on the application origin. Approved AI clients use scoped, expiring bearer tokens to list, search, read, create, update, and revert pages through the same handlers, policies, scanners, and audit trail as human users. Read content is delivered as explicit untrusted-data envelopes.
+The bundled stack is local-only. Production needs separate HTTPS app/artifact
+hostnames, verified database TLS, private shared storage, restricted database
+roles, separate limiter stores, mail, and independent secrets. The artifact
+host must receive no app cookies. Cookies ignore ports.
 
-### Can an MCP token do more than the person who created it?
-No. Tokens are hard-capped at Editor authority (administrative power is removed at the code level), can be limited to read-only or to specific workspaces, and expire. A token can only reach what its principal can already reach, and reading a page never authorizes a later write.
+Follow [production operations](https://github.com/Gadsotek/artifactflow/blob/main/docs/operations/production.md).
+Production currently supports dedicated database rate-limit stores only;
+ordinary application cache options have a different contract.
 
-## Data, hosting, and access
+## Is the sandbox a perfect network seal?
 
-### Is ArtifactFlow a hosted SaaS or multi-tenant service?
-No. It is self-hosted software for one internal installation. It is not designed as a public, hostile-internet, multi-tenant service.
+No. Origin isolation, an opaque iframe, and header CSP protect app authority.
+Server rewriting and an early guard close maintained nested-frame/API cases.
+HTML self-navigation can send embedded or user-entered data externally, and
+WebRTC blocking is browser-dependent. Never enter secrets into an artifact.
 
-### What do I need to self-host it?
-The supported unit is the production image built from the repository, run with PostgreSQL, Caddy, and FrankenPHP. A real deployment needs two HTTPS hostnames (one for the app, one for the artifact host), PostgreSQL with verified TLS, persistent private storage, a replica-shared cache backend (PostgreSQL, Redis, Memcached, or DynamoDB) so login, 2FA, and MCP rate-limit counters hold across app instances, and a secret manager. The production boot process fails closed when its security contract is incomplete, and before the database schema is applied the app serves a safe "installation required" page (and a retryable error to MCP clients) rather than leaking setup state. See the operations guide in the repository.
+## Does MCP solve prompt injection?
 
-### Can search or the coworker directory leak data across workspaces?
-No. Coarse database visibility is always followed by an exact per-page authorization check, on both the human and MCP paths, so a result you are not allowed to see is filtered out before anything about it is returned. Registered human names, emails, and UIDs are intentionally discoverable inside one installation, but an identifier never grants authority: every membership and grant is authorized server-side.
+No. Content is marked as untrusted, but an AI can still follow it. The server
+checks every operation's scope, authority, revisions, and budgets. Human
+approval behavior belongs to the client. Use the smallest useful token scope.
 
-## Licensing and contributing
+## Has it been audited?
 
-### What license is ArtifactFlow under?
-AGPL-3.0-or-later. If you modify it and run it for users over a network, the AGPL requires you to offer them the corresponding source. A separate commercial license is available for proprietary use, closed forks, or managed-service deployments that cannot comply with the AGPL.
+The project has internal AI-assisted adversarial review and automated checks.
+The full browser suite runs on Chromium; artifact-security tests also run on
+Firefox/WebKit. Released Safari/iOS has a separate manual pass. There has been
+no independent third-party security audit.
 
-### How do I contribute?
-Contributions are welcome under the AGPL with a Developer Certificate of Origin sign-off and a one-time Contributor License Agreement signature that keeps the dual-licensing model viable. Contributors keep their copyright. See CONTRIBUTING.md.
+## What license applies?
 
-### Why do Dependabot or other bot pull requests show a failing CLA check?
-The CLA check requires a human signature, and automation accounts like Dependabot cannot sign, so their pull requests can report the CLA as failing. That is expected and does not indicate a code problem. Bot actors are allowlisted so their maintenance pull requests pass, without relaxing the signature requirement for human contributors.
+[AGPL-3.0-or-later](https://github.com/Gadsotek/artifactflow/blob/main/LICENSE),
+with a [commercial option](https://github.com/Gadsotek/artifactflow/blob/main/COMMERCIAL.md).
+Contributions require DCO sign-off and the one-time CLA. See
+[Contributing](https://github.com/Gadsotek/artifactflow/blob/main/CONTRIBUTING.md).
